@@ -50,13 +50,12 @@ export async function POST(request: NextRequest) {
     const { action, entries } = body;
 
     if (action === "import_json" && Array.isArray(entries)) {
-      // Bulk import from JSON
       const toInsert = entries.map(
-        (e: { question: string; answer: string; category?: string; priority?: number }) => ({
-          question: e.question,
-          answer: e.answer,
-          category: e.category || "general",
-          priority: e.priority || 0,
+        (e: Record<string, unknown>) => ({
+          question: String(e.question || ""),
+          answer: String(e.answer || ""),
+          category: String(e.category || "general"),
+          priority: Number(e.priority) || 0,
         })
       );
 
@@ -70,15 +69,12 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "import_csv" && Array.isArray(entries)) {
-      // Bulk import from CSV
-      const toInsert = entries.map(
-        (e: { question: string; answer: string; category?: string; priority?: string }) => ({
-          question: e.question,
-          answer: e.answer,
-          category: e.category || "general",
-          priority: parseInt(e.priority) || 0,
-        })
-      );
+      const toInsert = entries.map((e: Record<string, unknown>) => ({
+        question: String(e.question || ""),
+        answer: String(e.answer || ""),
+        category: String(e.category || "general"),
+        priority: parseInt(String(e.priority || "0")) || 0,
+      }));
 
       const { error } = await supabase.from("knowledge_base").insert(toInsert);
 
@@ -102,10 +98,10 @@ export async function POST(request: NextRequest) {
     const { data, error } = await supabase
       .from("knowledge_base")
       .insert({
-        question,
-        answer,
-        category: category || "general",
-        priority: priority || 0,
+        question: String(question),
+        answer: String(answer),
+        category: String(category || "general"),
+        priority: Number(priority) || 0,
       })
       .select()
       .single();
@@ -128,19 +124,21 @@ export async function PUT(request: NextRequest) {
   }
 
   try {
-    const { id, question, answer, category, priority, is_active } =
-      await request.json();
+    const body = await request.json();
+    const { id, question, answer, category, priority, is_active } = body;
 
     if (!id) {
       return NextResponse.json({ error: "ID is required" }, { status: 400 });
     }
 
-    const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
-    if (question !== undefined) updates.question = question;
-    if (answer !== undefined) updates.answer = answer;
-    if (category !== undefined) updates.category = category;
-    if (priority !== undefined) updates.priority = priority;
-    if (is_active !== undefined) updates.is_active = is_active;
+    const updates: Record<string, unknown> = {
+      updated_at: new Date().toISOString(),
+    };
+    if (question !== undefined) updates.question = String(question);
+    if (answer !== undefined) updates.answer = String(answer);
+    if (category !== undefined) updates.category = String(category);
+    if (priority !== undefined) updates.priority = Number(priority);
+    if (is_active !== undefined) updates.is_active = Boolean(is_active);
 
     const { data, error } = await supabase
       .from("knowledge_base")
@@ -173,7 +171,10 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "ID is required" }, { status: 400 });
   }
 
-  const { error } = await supabase.from("knowledge_base").delete().eq("id", id);
+  const { error } = await supabase
+    .from("knowledge_base")
+    .delete()
+    .eq("id", id);
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
