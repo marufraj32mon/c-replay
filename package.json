@@ -3,11 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
-  },
+  "dev": "next dev",
+  "build:css": "tailwindcss -i ./app/globals.css -o ./app/compiled.css --minify",
+  "build": "npm run build:css && next build",
+  "start": "next start",
+  "lint": "next lint"
+},
   "dependencies": {
     "next": "^15.1.0",
     "react": "^19.0.0",
