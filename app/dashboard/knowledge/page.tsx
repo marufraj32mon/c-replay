@@ -40,7 +40,7 @@ export default function KnowledgePage() {
   const [entries, setEntries] = useState<KnowledgeEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("all");
-  const [search, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
   // Form state
