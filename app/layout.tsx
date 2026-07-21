@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { Toaster } from "sonner";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "FB AI Reply - Auto Reply to Facebook Comments",
-  description:
-    "Automatically reply to Facebook Page comments using AI. Powered by Gemini.",
+  title: "Facebook AI Reply",
+  description: "AI-powered Facebook comment reply dashboard",
 };
 
 export default function RootLayout({
@@ -15,10 +13,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-background antialiased">
-        {children}
-        <Toaster position="top-right" richColors />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
